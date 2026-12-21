@@ -1,0 +1,62 @@
+name: Publish Release
+
+# 发布/更新 GitHub Release：
+# - 每次 push 到 .github/release-trigger/ 目录自动触发；
+# - 也可在 Actions 页手动运行（workflow_dispatch，可换资产直链）。
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: "APK 下载直链"
+        required: false
+        default: "https://aka.doubaocdn.com/s/69WIpD39D8"
+      zip_url:
+        description: "source.zip 下载直链"
+        required: false
+        default: "https://aka.doubaocdn.com/s/fQ3abtZ1or"
+  push:
+    paths:
+      - ".github/release-trigger/**"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 下载发布资产
+        run: |
+          curl -fL -o nigong-arm64.apk "${{ inputs.apk_url || 'https://aka.doubaocdn.com/s/69WIpD39D8' }}"
+          curl -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/fQ3abtZ1or' }}"
+          ls -la nigong-arm64.apk source.zip
+
+      - name: 删除上一版同 tag 发布（Release + git tag）
+        run: |
+          gh release delete v1.1.0 --yes --cleanup-tag 2>/dev/null || echo "无同名发布，跳过"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: 发布 Release 并上传资产
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.1.0
+          name: "泥工 v1.1.0（河南工学院版）"
+          body: |
+            河南工学院版「泥工」最新安装包。
+
+            ## 本版更新（内部 build 58）
+            - 教育资源首次访问提速：登录后自动后台预热教务会话与空闲教室数据，空教室首开从约 20 秒降到 1 秒内（数据同教务官方页面，440 间教室）
+            - 新增作者联系方式：我的 → 关于 → 联系作者（QQ 743570496，点击复制）
+
+            ## 下载
+            - nigong-arm64.apk（Android 8.0+ / arm64-v8a）
+            - source.zip（最新源码，已剔除签名密钥与本地配置）
+
+            ## 说明
+            - 应用内显示版本固定 1.1.0，内部 build 号随发布递增
+            - 数据全部直连河南工学院教务系统/官网，不经过第三方服务器
+            - 本项目为 zzhouse666/nigong-HAUTers（MIT）的河工院适配版
+          files: |
+            nigong-arm64.apk
+            source.zip
