@@ -1,8 +1,9 @@
 name: Publish Release
 
 # 发布/更新 GitHub Release：
-# - 每次 push 到 .github/release-trigger/ 目录自动触发；
+# - push 到 .github/release-trigger/ 目录自动触发；
 # - 也可在 Actions 页手动运行（workflow_dispatch，可换资产直链）。
+# 发布前会彻底删除同 tag 的旧 Release 与 git tag，再全新创建（避免新旧资产混杂）。
 on:
   workflow_dispatch:
     inputs:
@@ -31,11 +32,16 @@ jobs:
           curl -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/fQ3abtZ1or' }}"
           ls -la nigong-arm64.apk source.zip
 
-      - name: 删除上一版同 tag 发布（Release + git tag）
-        run: |
-          gh release delete v1.1.0 --yes --cleanup-tag 2>/dev/null || echo "无同名发布，跳过"
+      - name: 彻底删除上一版发布与 tag
         env:
           GH_TOKEN: ${{ github.token }}
+        run: |
+          RID=$(gh api "repos/${{ github.repository }}/releases/tags/v1.1.0" --jq '.id' 2>/dev/null || echo "")
+          echo "旧 release id: ${RID}"
+          if [ -n "${RID}" ]; then
+            gh api -X DELETE "repos/${{ github.repository }}/releases/${RID}" && echo "release 已删除"
+          fi
+          gh api -X DELETE "repos/${{ github.repository }}/git/refs/tags/v1.1.0" && echo "tag 已删除" || echo "tag 不存在，跳过"
 
       - name: 发布 Release 并上传资产
         uses: softprops/action-gh-release@v2
