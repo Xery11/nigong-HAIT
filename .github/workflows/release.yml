@@ -15,7 +15,7 @@ on:
       zip_url:
         description: "source.zip 下载直链"
         required: false
-        default: "https://aka.doubaocdn.com/s/oDIH7qFh7A"
+        default: "https://aka.doubaocdn.com/s/kedV5mtP4Q"
   push:
     paths:
       - ".github/release-trigger/**"
@@ -30,7 +30,7 @@ jobs:
       - name: 下载发布资产
         run: |
           curl --http1.1 --retry 2 -fL -o nigong-arm64.apk "${{ inputs.apk_url || 'https://aka.doubaocdn.com/s/qAfHOCUpdY' }}"
-          curl --http1.1 --retry 2 -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/oDIH7qFh7A' }}"
+          curl --http1.1 --retry 2 -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/kedV5mtP4Q' }}"
           ls -la nigong-arm64.apk source.zip
 
       - name: 发布 Release 并上传资产
