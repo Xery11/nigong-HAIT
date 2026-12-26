@@ -45,7 +45,7 @@
 - 最新 APK：仓库 [Releases](https://github.com/Xery11/nigong-HAIT/releases) 页（`nigong-arm64.apk`，Android 8.0+ / arm64-v8a）
 - 源码包：Releases 页 `source.zip`（已剔除签名密钥与本地配置）
 
-> 版本号约定：对外版本号 1.1.0（内部 build 61），「关于 → 检查更新」按内部 build 号判断新旧；曾短暂发布的 1.1.1 已合并回 1.1.0，无需重复下载。
+> 版本号约定：当前版本 v1.1.0（内部构建号 61），「关于 → 检查更新」按构建号判断新旧。
 
 ## 数据来源与免责声明
 
