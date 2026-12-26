@@ -10,11 +10,11 @@ on:
       apk_url:
         description: "APK 下载直链"
         required: false
-        default: "https://aka.doubaocdn.com/s/hY73OF1oHG"
+        default: "https://aka.doubaocdn.com/s/T0wXAy8VVg"
       zip_url:
         description: "source.zip 下载直链"
         required: false
-        default: "https://aka.doubaocdn.com/s/FIplSyfOns"
+        default: "https://aka.doubaocdn.com/s/s2gAa0Kars"
   push:
     paths:
       - ".github/release-trigger/**"
@@ -28,8 +28,8 @@ jobs:
     steps:
       - name: 下载发布资产
         run: |
-          curl -fL -o nigong-arm64.apk "${{ inputs.apk_url || 'https://aka.doubaocdn.com/s/hY73OF1oHG' }}"
-          curl -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/FIplSyfOns' }}"
+          curl -fL -o nigong-arm64.apk "${{ inputs.apk_url || 'https://aka.doubaocdn.com/s/T0wXAy8VVg' }}"
+          curl -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/s2gAa0Kars' }}"
           ls -la nigong-arm64.apk source.zip
 
       - name: 彻底删除上一版发布与 tag
@@ -51,10 +51,13 @@ jobs:
           body: |
             河南工学院版「泥工」最新安装包。
 
-            ## 本版更新（内部 build 59）
-            - 快递取件码精简为淘宝菜鸟 / 拼多多 / 京东三家，移除顺丰相关链路与保活服务
-            - 崩溃异常自动写入本地日志（「导出日志」可查看问题现场），日志统一脱敏不落地明文凭据
-            - 补充运单号提取、平台枚举等纯逻辑单元测试，构建回归通过
+            ## 本版更新（内部 build 60）
+            - 「学习」Tab 新增待办数字角标：不用进页面就能看到还有几件作业/考试要交，与「未完成集合」计数同一口径
+            - 教务查询、课表同步、校园网请求统一接入指数退避重试：校园网抖动时自动补试，凭据/结构类错误仍立即报错
+            - 「关于」页新增「检查更新」：直连本项目 Release 读取内部 build 号，有新版一键前往下载
+            - 排课主界面按功能拆分为多个源码文件（主界面/周网格/详情弹层/班级课表/天气/排课状态），行为不变
+            - 源码包名统一为 com.hait.hegong，清理原作者残留路径、过期的「远端配置」提示文案
+            - 单元测试扩到 105 项（新增待办口径、退避策略、发布信息解析三组）
 
             ## 下载
             - nigong-arm64.apk（Android 8.0+ / arm64-v8a）
