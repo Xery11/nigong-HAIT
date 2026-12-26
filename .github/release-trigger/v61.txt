@@ -1,4 +1,4 @@
 build 61 / versionName 1.1.0 (合并 1.1.1 后重发)
 apk: https://aka.doubaocdn.com/s/Evn7vpLJca
 source: https://aka.doubaocdn.com/s/kxIsQqnKDY
-cleanup: v1.1.0(旧) v1.1.1
+cleanup: v1.1.0 v1.1.1 (REST 删除后重建)

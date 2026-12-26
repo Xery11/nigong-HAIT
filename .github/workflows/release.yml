@@ -3,8 +3,8 @@ name: Publish Release
 # 发布/更新 GitHub Release：
 # - push 到 .github/release-trigger/ 目录自动触发；
 # - 也可在 Actions 页手动运行（workflow_dispatch，可换资产直链）。
-# 说明：本流程先清理「撤销清单」中的旧 Release 与 tag，
-#       再以当前资产新建目标 tag 的 Release，用于版本回退/合并重发的场景。
+# 流程：先下载并校验资产 → 用 REST 接口删除同名/待撤销的旧 Release 与 tag → 全新发布。
+# 说明：删除放在下载之后，下载失败不会动线上任何 Release。
 # 注意：资产 CDN 在 HTTP/2 下偶发流层错误（curl 92），下载强制 --http1.1。
 on:
   workflow_dispatch:
@@ -30,40 +30,44 @@ jobs:
     steps:
       - name: 下载发布资产
         run: |
-          curl --http1.1 --retry 2 -fL -o nigong-arm64.apk "${{ inputs.apk_url || 'https://aka.doubaocdn.com/s/Evn7vpLJca' }}"
-          curl --http1.1 --retry 2 -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/kxIsQqnKDY' }}"
+          curl --http1.1 --retry 3 --retry-delay 3 -fL -o nigong-arm64.apk "${{ inputs.apk_url || 'https://aka.doubaocdn.com/s/Evn7vpLJca' }}"
+          curl --http1.1 --retry 3 --retry-delay 3 -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/kxIsQqnKDY' }}"
           ls -la nigong-arm64.apk source.zip
+          test -s nigong-arm64.apk && test -s source.zip
 
-      - name: 清理需撤销的旧 Release 与 tag
+      - name: 删除待撤销的旧 Release 与 tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          api="https://api.github.com/repos/${GITHUB_REPOSITORY}"
+          auth=(-H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
           for tag in v1.1.0 v1.1.1; do
-            if gh release view "$tag" >/dev/null 2>&1; then
-              echo "删除 Release $tag"
-              gh release delete "$tag" --yes --cleanup-tag
-            else
-              echo "Release $tag 不存在，跳过"
-            fi
-            if gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" >/dev/null 2>&1; then
-              echo "删除 tag $tag"
-              gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag"
-            fi
+            ids=$(curl -fsSL "${auth[@]}" "${api}/releases?per_page=100" | jq -r --arg t "$tag" '.[] | select(.tag_name==$t) | .id')
+            if [ -z "$ids" ]; then echo "Release $tag 不存在"; fi
+            for id in $ids; do
+              code=$(curl -sS -o /dev/null -w "%{http_code}" -X DELETE "${auth[@]}" "${api}/releases/$id")
+              echo "删除 Release $tag (#$id) -> HTTP $code"
+            done
+            code=$(curl -sS -o /dev/null -w "%{http_code}" -X DELETE "${auth[@]}" "${api}/git/refs/tags/$tag")
+            echo "删除 tag $tag -> HTTP $code（404 表示本就没有）"
           done
+          echo "---- 剩余 Release ----"
+          curl -fsSL "${auth[@]}" "${api}/releases?per_page=100" | jq -r '.[] | "\(.tag_name) \(.id)"'
 
       - name: 发布 Release 并上传资产
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.1.0
           name: "泥工 v1.1.0（河南工学院版）"
+          make_latest: true
           body: |
             河南工学院版「泥工」最新安装包。
 
             ## 本版说明（内部 build 61 / v1.1.0）
-            - 对外版本号统一为 1.1.0，内部 build 61；此前短暂发布的 1.1.1 已合并回本版
+            - 对外版本号统一为 1.1.0，内部 build 61；此前短暂发布的 1.1.1 已合并回本版并撤销
             - 功能与 build 60 一致，无行为变更；已装 build 60 可直接覆盖安装（签名相同，数据保留）
             - 安装后「关于」页显示 1.1.0；「检查更新」按内部 build 号判断新旧（61 > 60）
-            - Releases 页面仅保留本版本，历史 1.1.1 已撤销
+            - Releases 页面只保留本版本
 
             ## 下载
             - nigong-arm64.apk（Android 8.0+ / arm64-v8a）
