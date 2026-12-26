@@ -4,6 +4,7 @@ name: Publish Release
 # - push 到 .github/release-trigger/ 目录自动触发；
 # - 也可在 Actions 页手动运行（workflow_dispatch，可换资产直链）。
 # 说明：本流程只新建/更新当前 tag 的 Release，不删除历史版本。
+# 注意：资产 CDN 在 HTTP/2 下偶发流层错误（curl 92），下载强制 --http1.1。
 on:
   workflow_dispatch:
     inputs:
@@ -28,8 +29,8 @@ jobs:
     steps:
       - name: 下载发布资产
         run: |
-          curl -fL -o nigong-arm64.apk "${{ inputs.apk_url || 'https://aka.doubaocdn.com/s/qAfHOCUpdY' }}"
-          curl -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/oDIH7qFh7A' }}"
+          curl --http1.1 --retry 2 -fL -o nigong-arm64.apk "${{ inputs.apk_url || 'https://aka.doubaocdn.com/s/qAfHOCUpdY' }}"
+          curl --http1.1 --retry 2 -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/oDIH7qFh7A' }}"
           ls -la nigong-arm64.apk source.zip
 
       - name: 发布 Release 并上传资产

@@ -1,1 +1,1 @@
-v1.1.1 build 61 trigger
+v1.1.1 build 61 trigger (http1.1)
