@@ -14,7 +14,7 @@ on:
       zip_url:
         description: "source.zip 下载直链"
         required: false
-        default: "https://aka.doubaocdn.com/s/j5l5gV3Twi"
+        default: "https://aka.doubaocdn.com/s/FIplSyfOns"
   push:
     paths:
       - ".github/release-trigger/**"
@@ -29,7 +29,7 @@ jobs:
       - name: 下载发布资产
         run: |
           curl -fL -o nigong-arm64.apk "${{ inputs.apk_url || 'https://aka.doubaocdn.com/s/hY73OF1oHG' }}"
-          curl -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/j5l5gV3Twi' }}"
+          curl -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/FIplSyfOns' }}"
           ls -la nigong-arm64.apk source.zip
 
       - name: 彻底删除上一版发布与 tag
