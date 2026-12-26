@@ -3,7 +3,8 @@ name: Publish Release
 # 发布/更新 GitHub Release：
 # - push 到 .github/release-trigger/ 目录自动触发；
 # - 也可在 Actions 页手动运行（workflow_dispatch，可换资产直链）。
-# 说明：本流程只新建/更新当前 tag 的 Release，不删除历史版本。
+# 说明：本流程先清理「撤销清单」中的旧 Release 与 tag，
+#       再以当前资产新建目标 tag 的 Release，用于版本回退/合并重发的场景。
 # 注意：资产 CDN 在 HTTP/2 下偶发流层错误（curl 92），下载强制 --http1.1。
 on:
   workflow_dispatch:
@@ -11,11 +12,11 @@ on:
       apk_url:
         description: "APK 下载直链"
         required: false
-        default: "https://aka.doubaocdn.com/s/qAfHOCUpdY"
+        default: "https://aka.doubaocdn.com/s/Evn7vpLJca"
       zip_url:
         description: "source.zip 下载直链"
         required: false
-        default: "https://aka.doubaocdn.com/s/kedV5mtP4Q"
+        default: "https://aka.doubaocdn.com/s/kxIsQqnKDY"
   push:
     paths:
       - ".github/release-trigger/**"
@@ -29,28 +30,46 @@ jobs:
     steps:
       - name: 下载发布资产
         run: |
-          curl --http1.1 --retry 2 -fL -o nigong-arm64.apk "${{ inputs.apk_url || 'https://aka.doubaocdn.com/s/qAfHOCUpdY' }}"
-          curl --http1.1 --retry 2 -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/kedV5mtP4Q' }}"
+          curl --http1.1 --retry 2 -fL -o nigong-arm64.apk "${{ inputs.apk_url || 'https://aka.doubaocdn.com/s/Evn7vpLJca' }}"
+          curl --http1.1 --retry 2 -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/kxIsQqnKDY' }}"
           ls -la nigong-arm64.apk source.zip
+
+      - name: 清理需撤销的旧 Release 与 tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for tag in v1.1.0 v1.1.1; do
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "删除 Release $tag"
+              gh release delete "$tag" --yes --cleanup-tag
+            else
+              echo "Release $tag 不存在，跳过"
+            fi
+            if gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" >/dev/null 2>&1; then
+              echo "删除 tag $tag"
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag"
+            fi
+          done
 
       - name: 发布 Release 并上传资产
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.1
-          name: "泥工 v1.1.1（河南工学院版）"
+          tag_name: v1.1.0
+          name: "泥工 v1.1.0（河南工学院版）"
           body: |
             河南工学院版「泥工」最新安装包。
 
-            ## 本版说明（内部 build 61 / v1.1.1）
-            - 本次为版本号独立发布：对外版本号 1.1.1，内部 build 61；功能与上一版 1.1.0 一致，无行为变更
-            - 1.1.0 作为历史版本保留在 Releases 页面，可回查
+            ## 本版说明（内部 build 61 / v1.1.0）
+            - 对外版本号统一为 1.1.0，内部 build 61；此前短暂发布的 1.1.1 已合并回本版
+            - 功能与 build 60 一致，无行为变更；已装 build 60 可直接覆盖安装（签名相同，数据保留）
+            - 安装后「关于」页显示 1.1.0；「检查更新」按内部 build 号判断新旧（61 > 60）
+            - Releases 页面仅保留本版本，历史 1.1.1 已撤销
 
             ## 下载
             - nigong-arm64.apk（Android 8.0+ / arm64-v8a）
             - source.zip（最新源码，已剔除签名密钥与本地配置）
 
             ## 说明
-            - 应用内版本号 1.1.1，内部 build 号随发布递增；「关于 → 检查更新」按 build 号判断新旧
             - 数据全部直连河南工学院教务系统/官网，不经过第三方服务器
             - 本项目为 zzhouse666/nigong-HAUTers（MIT）的河工院适配版
           files: |
