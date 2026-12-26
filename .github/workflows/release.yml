@@ -3,7 +3,7 @@ name: Publish Release
 # 发布/更新 GitHub Release：
 # - push 到 .github/release-trigger/ 目录自动触发；
 # - 也可在 Actions 页手动运行（workflow_dispatch，可换资产直链）。
-# 流程：先下载并校验资产 → 用 REST 接口删除同名/待撤销的旧 Release 与 tag → 全新发布。
+# 流程：先下载并校验资产 → 用 REST 接口删除同名旧 Release 与 tag → 以当前资产全新发布。
 # 说明：删除放在下载之后，下载失败不会动线上任何 Release。
 # 注意：资产 CDN 在 HTTP/2 下偶发流层错误（curl 92），下载强制 --http1.1。
 on:
@@ -35,13 +35,13 @@ jobs:
           ls -la nigong-arm64.apk source.zip
           test -s nigong-arm64.apk && test -s source.zip
 
-      - name: 删除待撤销的旧 Release 与 tag
+      - name: 删除同名旧 Release 与 tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           api="https://api.github.com/repos/${GITHUB_REPOSITORY}"
           auth=(-H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
-          for tag in v1.1.0 v1.1.1; do
+          for tag in v1.1.0; do
             ids=$(curl -fsSL "${auth[@]}" "${api}/releases?per_page=100" | jq -r --arg t "$tag" '.[] | select(.tag_name==$t) | .id')
             if [ -z "$ids" ]; then echo "Release $tag 不存在"; fi
             for id in $ids; do
@@ -51,8 +51,6 @@ jobs:
             code=$(curl -sS -o /dev/null -w "%{http_code}" -X DELETE "${auth[@]}" "${api}/git/refs/tags/$tag")
             echo "删除 tag $tag -> HTTP $code（404 表示本就没有）"
           done
-          echo "---- 剩余 Release ----"
-          curl -fsSL "${auth[@]}" "${api}/releases?per_page=100" | jq -r '.[] | "\(.tag_name) \(.id)"'
 
       - name: 发布 Release 并上传资产
         uses: softprops/action-gh-release@v2
@@ -61,21 +59,24 @@ jobs:
           name: "泥工 v1.1.0（河南工学院版）"
           make_latest: true
           body: |
-            河南工学院版「泥工」最新安装包。
+            河南工学院版「泥工」正式发布。
 
-            ## 本版说明（内部 build 61 / v1.1.0）
-            - 对外版本号统一为 1.1.0，内部 build 61；此前短暂发布的 1.1.1 已合并回本版并撤销
-            - 功能与 build 60 一致，无行为变更；已装 build 60 可直接覆盖安装（签名相同，数据保留）
-            - 安装后「关于」页显示 1.1.0；「检查更新」按内部 build 号判断新旧（61 > 60）
-            - Releases 页面只保留本版本
+            ## 本版说明（v1.1.0）
+            - 课表：喜鹊儿通道直连 + 网页通道回退，单双周与调课精确展示，支持手动加课、课程笔记与桌面小部件
+            - 学习：学习通待办数量角标与分课程清单，成绩、考试、空闲教室、班级课表、调课消息在一处查询
+            - 生活：校内地图导航、校园网自动认证、淘宝菜鸟 / 拼多多 / 京东取件码、倒数日
+            - 其他：学校资讯、在线报修、教务作息时间同步
+            - 更新：应用内「关于 → 检查更新」直达本项目 Releases
 
             ## 下载
-            - nigong-arm64.apk（Android 8.0+ / arm64-v8a）
-            - source.zip（最新源码，已剔除签名密钥与本地配置）
+            - nigong-arm64.apk —— 安装包（Android 8.0+，arm64-v8a），下载后点击安装即可
+            - source.zip —— 完整源码（已剔除签名密钥与本地配置），可按 README 自行编译
 
             ## 说明
-            - 数据全部直连河南工学院教务系统/官网，不经过第三方服务器
-            - 本项目为 zzhouse666/nigong-HAUTers（MIT）的河工院适配版
+            - 数据全部直连河南工学院教务系统、统一身份认证与学校官网，不经过任何第三方服务器
+            - 账号密码仅保存在本机，会话 Cookie 加密存放于应用私有目录
+            - 应用内版本号 v1.1.0（内部构建号 61），「关于 → 检查更新」按构建号判断新旧
+            - 本项目为 zzhouse666/nigong-HAUTers（MIT）的河南工学院适配版
           files: |
             nigong-arm64.apk
             source.zip
