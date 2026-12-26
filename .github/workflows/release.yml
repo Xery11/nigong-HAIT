@@ -3,18 +3,18 @@ name: Publish Release
 # 发布/更新 GitHub Release：
 # - push 到 .github/release-trigger/ 目录自动触发；
 # - 也可在 Actions 页手动运行（workflow_dispatch，可换资产直链）。
-# 发布前会彻底删除同 tag 的旧 Release 与 git tag，再全新创建（避免新旧资产混杂）。
+# 说明：本流程只新建/更新当前 tag 的 Release，不删除历史版本。
 on:
   workflow_dispatch:
     inputs:
       apk_url:
         description: "APK 下载直链"
         required: false
-        default: "https://aka.doubaocdn.com/s/T0wXAy8VVg"
+        default: "https://aka.doubaocdn.com/s/qAfHOCUpdY"
       zip_url:
         description: "source.zip 下载直链"
         required: false
-        default: "https://aka.doubaocdn.com/s/s2gAa0Kars"
+        default: "https://aka.doubaocdn.com/s/oDIH7qFh7A"
   push:
     paths:
       - ".github/release-trigger/**"
@@ -28,43 +28,28 @@ jobs:
     steps:
       - name: 下载发布资产
         run: |
-          curl -fL -o nigong-arm64.apk "${{ inputs.apk_url || 'https://aka.doubaocdn.com/s/T0wXAy8VVg' }}"
-          curl -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/s2gAa0Kars' }}"
+          curl -fL -o nigong-arm64.apk "${{ inputs.apk_url || 'https://aka.doubaocdn.com/s/qAfHOCUpdY' }}"
+          curl -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/oDIH7qFh7A' }}"
           ls -la nigong-arm64.apk source.zip
-
-      - name: 彻底删除上一版发布与 tag
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          RID=$(gh api "repos/${{ github.repository }}/releases/tags/v1.1.0" --jq '.id' 2>/dev/null || echo "")
-          echo "旧 release id: ${RID}"
-          if [ -n "${RID}" ]; then
-            gh api -X DELETE "repos/${{ github.repository }}/releases/${RID}" && echo "release 已删除"
-          fi
-          gh api -X DELETE "repos/${{ github.repository }}/git/refs/tags/v1.1.0" && echo "tag 已删除" || echo "tag 不存在，跳过"
 
       - name: 发布 Release 并上传资产
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0
-          name: "泥工 v1.1.0（河南工学院版）"
+          tag_name: v1.1.1
+          name: "泥工 v1.1.1（河南工学院版）"
           body: |
             河南工学院版「泥工」最新安装包。
 
-            ## 本版更新（内部 build 60）
-            - 「学习」Tab 新增待办数字角标：不用进页面就能看到还有几件作业/考试要交，与「未完成集合」计数同一口径
-            - 教务查询、课表同步、校园网请求统一接入指数退避重试：校园网抖动时自动补试，凭据/结构类错误仍立即报错
-            - 「关于」页新增「检查更新」：直连本项目 Release 读取内部 build 号，有新版一键前往下载
-            - 排课主界面按功能拆分为多个源码文件（主界面/周网格/详情弹层/班级课表/天气/排课状态），行为不变
-            - 源码包名统一为 com.hait.hegong，清理原作者残留路径、过期的「远端配置」提示文案
-            - 单元测试扩到 105 项（新增待办口径、退避策略、发布信息解析三组）
+            ## 本版说明（内部 build 61 / v1.1.1）
+            - 本次为版本号独立发布：对外版本号 1.1.1，内部 build 61；功能与上一版 1.1.0 一致，无行为变更
+            - 1.1.0 作为历史版本保留在 Releases 页面，可回查
 
             ## 下载
             - nigong-arm64.apk（Android 8.0+ / arm64-v8a）
             - source.zip（最新源码，已剔除签名密钥与本地配置）
 
             ## 说明
-            - 应用内显示版本固定 1.1.0，内部 build 号随发布递增
+            - 应用内版本号 1.1.1，内部 build 号随发布递增；「关于 → 检查更新」按 build 号判断新旧
             - 数据全部直连河南工学院教务系统/官网，不经过第三方服务器
             - 本项目为 zzhouse666/nigong-HAUTers（MIT）的河工院适配版
           files: |
