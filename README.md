@@ -25,6 +25,7 @@
 | 模块 | 说明 |
 | --- | --- |
 | 课表 | 喜鹊儿通道直连 + 网页通道回退，双周/单双周/调课精确展示，支持课程笔记、手动加课、桌面小部件 |
+| 学习通待办 | 「学习」Tab 角标直接显示未交作业/考试数量，点击进入分课程清单（可看限时任务、课表异动） |
 | 成绩 | 具体分数 + 学分绩点统计 + 按学期过滤，支持成绩单长图导出 |
 | 考试 | 考试安排按学期查询（时间/地点/座位号） |
 | 空闲教室 | 全校 440 间教室实时空闲查询（数据来自教务官方页面） |
@@ -37,13 +38,14 @@
 | 校园网 | 深澜 srun 认证门户自动认证 + 断线自动重连 |
 | 快递 | 淘宝菜鸟 / 拼多多 / 京东取件码聚合 |
 | 倒数日 | 公历/农历正数倒数、置顶高亮、2×2 / 4×2 桌面小部件 |
+| 更新检查 | 「关于 → 检查更新」直连本项目 Release 比对内部 build 号，有新版一键前往下载 |
 
 ## 下载
 
 - 最新 APK：仓库 [Releases](https://github.com/Xery11/nigong-HAIT/releases) 页（`nigong-arm64.apk`，Android 8.0+ / arm64-v8a）
 - 源码包：Releases 页 `source.zip`（已剔除签名密钥与本地配置）
 
-> 版本号约定：应用内显示版本固定为 1.1.0，内部 build 号随每次发布递增。
+> 版本号约定：应用内显示版本固定为 1.1.0，内部 build 号随每次发布递增；「关于 → 检查更新」就是按这个 build 号判断新旧。
 
 ## 数据来源与免责声明
 
@@ -86,7 +88,7 @@ export ANDROID_HOME=/path/to/android-sdk
 ## 源码结构
 
 ```
-app/src/main/java/com/fengkao/timetable/    # Kotlin UI 与业务（Jetpack Compose）
+app/src/main/java/com/hait/hegong/    # Kotlin UI 与业务（Jetpack Compose）
 app/src/main/python/schedule_bridge.py      # 青果教务桥接层（网页协议 + 喜鹊儿协议，约 3100 行）
 app/src/main/python/test/                   # 桥接层单元测试
 ```
