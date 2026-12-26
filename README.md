@@ -4,7 +4,7 @@
 
 **河南工学院喜鹊儿平替：一个 App 直连青果（强智/Kingosoft）教务，查课表、成绩、考试、空闲教室全搞定**
 
-原生 Android（Kotlin + Jetpack Compose + Chaquopy Python 桥接）打造，支持无验证码登录河南工学院教务系统与统一身份认证，集课表管理、成绩查询、考试安排、空闲教室、班级课表、调课消息、学校资讯、在线报修、倒数日、校内地图导航、校园网自动认证、五平台快递取件码与磨砂玻璃桌面小部件于一体。
+原生 Android（Kotlin + Jetpack Compose + Chaquopy Python 桥接）打造，支持无验证码登录河南工学院教务系统与统一身份认证，集课表管理、成绩查询、考试安排、空闲教室、班级课表、调课消息、学校资讯、在线报修、倒数日、校内地图导航、校园网自动认证、三平台快递取件码与磨砂玻璃桌面小部件于一体。
 
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B%20(arm64--v8a)-3DDC84?logo=android&logoColor=white)
 ![Kotlin + Compose](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
@@ -35,7 +35,7 @@
 | 在线报修 | 学校后勤官方报修表单内嵌 |
 | 校园地图 | 平原路校区校内步行导航（教学楼/食堂/快递/宿舍/生活服务） |
 | 校园网 | 深澜 srun 认证门户自动认证 + 断线自动重连 |
-| 快递 | 菜鸟/顺丰/拼多多/多多买菜取件码聚合 |
+| 快递 | 淘宝菜鸟 / 拼多多 / 京东取件码聚合 |
 | 倒数日 | 公历/农历正数倒数、置顶高亮、2×2 / 4×2 桌面小部件 |
 
 ## 下载

@@ -10,11 +10,11 @@ on:
       apk_url:
         description: "APK 下载直链"
         required: false
-        default: "https://aka.doubaocdn.com/s/69WIpD39D8"
+        default: "https://aka.doubaocdn.com/s/hY73OF1oHG"
       zip_url:
         description: "source.zip 下载直链"
         required: false
-        default: "https://aka.doubaocdn.com/s/fQ3abtZ1or"
+        default: "https://aka.doubaocdn.com/s/j5l5gV3Twi"
   push:
     paths:
       - ".github/release-trigger/**"
@@ -28,8 +28,8 @@ jobs:
     steps:
       - name: 下载发布资产
         run: |
-          curl -fL -o nigong-arm64.apk "${{ inputs.apk_url || 'https://aka.doubaocdn.com/s/69WIpD39D8' }}"
-          curl -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/fQ3abtZ1or' }}"
+          curl -fL -o nigong-arm64.apk "${{ inputs.apk_url || 'https://aka.doubaocdn.com/s/hY73OF1oHG' }}"
+          curl -fL -o source.zip "${{ inputs.zip_url || 'https://aka.doubaocdn.com/s/j5l5gV3Twi' }}"
           ls -la nigong-arm64.apk source.zip
 
       - name: 彻底删除上一版发布与 tag
@@ -51,9 +51,10 @@ jobs:
           body: |
             河南工学院版「泥工」最新安装包。
 
-            ## 本版更新（内部 build 58）
-            - 教育资源首次访问提速：登录后自动后台预热教务会话与空闲教室数据，空教室首开从约 20 秒降到 1 秒内（数据同教务官方页面，440 间教室）
-            - 新增作者联系方式：我的 → 关于 → 联系作者（QQ 743570496，点击复制）
+            ## 本版更新（内部 build 59）
+            - 快递取件码精简为淘宝菜鸟 / 拼多多 / 京东三家，移除顺丰相关链路与保活服务
+            - 崩溃异常自动写入本地日志（「导出日志」可查看问题现场），日志统一脱敏不落地明文凭据
+            - 补充运单号提取、平台枚举等纯逻辑单元测试，构建回归通过
 
             ## 下载
             - nigong-arm64.apk（Android 8.0+ / arm64-v8a）
